@@ -5,56 +5,52 @@ flatten data, and plot thickness maps and differences with grounding lines
 
 import os
 import matplotlib.colors as col
-import amrpy_utils
-from plot_maps import plot_map, plot_diff_map, plot_gls
+import amrpy_utils as amrpy
 
 # load BISICLES h5 file
 print("Loading BISICLES h5 file for thickness variable...")
-#thickness = AMRh5.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.000905.2d.hdf5", 'thickness')
-thickness = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.000905.2d.hdf5", 'thickness')
+thickness = amrpy.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.000905.2d.hdf5", 'thickness')
+#thickness = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.000905.2d.hdf5", 'thickness')
 flat_thickness = thickness.flatten(lev=1)
 
-#thickness_2 = AMRh5.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.008275.2d.hdf5", 'thickness')
-thickness_2 = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.008275.2d.hdf5", 'thickness')
+thickness_2 = amrpy.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.008275.2d.hdf5", 'thickness')
+#thickness_2 = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.008275.2d.hdf5", 'thickness')
 flat_thickness_2 = thickness_2.flatten(lev=1)
 
-#bedrock = AMRh5.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.000905.2d.hdf5", 'Z_base')
-bedrock = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.000905.2d.hdf5", 'Z_base')
+bedrock = amrpy.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/modern_AIS/hist_forcing/plot.modern.hist.000905.2d.hdf5", 'Z_base')
+#bedrock = AMRh5.BISICLESh5("C:\\Users\\tm17544\\OneDrive - University of Bristol\\Projects\\UKESM\\UKESM1p3_initial_states\\modern_AIS\\hist_forcing\\plot.modern.hist.000905.2d.hdf5", 'Z_base')
 flat_bedrock = bedrock.flatten(lev=1)
 
 print("Plotting thickness map...")
 # plot thickness map
-fig, ax = plot_map(flat_thickness,
+fig, ax = amrpy.plot_map(flat_thickness,
                    kwargs_map={'title':f"Thickness in year: {flat_thickness.bisicles_h5_attrs['time']}",
                                'xlabel':'X (m)', 'ylabel':'Y (m)'},
                    kwargs_colorbar={'label':'Thickness (m)'},
                    kwargs_pcolormesh={'cmap':'Blues',
                                       'norm': col.Normalize(0, 1000)})
 
-contour = plot_gls(fig, ax, [flat_bedrock, flat_thickness, flat_thickness_2],
-                   kwargs_contour={'colors':['black', 'magenta'],
-                                      'linewidths':[1., 1.]})
-fig.savefig('thickness_gl_test.png')
-"""
+contour = amrpy.plot_gls(fig, ax, [flat_bedrock, flat_thickness],
+                   kwargs_contour={'colors':['magenta'],
+                                      'linewidths':[0.6]})
 
-# load BISICLES h5 file
-print("Loading BISICLES h5 file for thickness variable...")
-bisicles_file_1 = AMRh5.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/pi_AIS/pi_forcing/plot.pi.pi.003256.2d.hdf5", 'thickness')
-flat_thickness = bisicles_file_1.flatten(lev=0)
+fig.savefig('thickness_gl_test.png', dpi=600)
 
-bisicles_file_2 = AMRh5.BISICLESh5("/mnt/c/Users/tm17544/OneDrive - University of Bristol/Projects/UKESM/UKESM1p3_initial_states/pi_AIS/pi_forcing/plot.pi.pi.008407.2d.hdf5", 'thickness')
-flat_thickness_2 = bisicles_file_2.flatten(lev=0)
-
-print("Plotting thickness map...")
+print("Plotting difference map...")
 # plot thickness map
-fig, ax = plot_diff_map(flat_thickness, flat_thickness_2,
+fig, ax = amrpy.plot_diff_map(flat_thickness, flat_thickness_2,
                    kwargs_map={'title':f"Cumulative change in thickness: {flat_thickness_2.time - flat_thickness.time} years",
                                'xlabel':'X (m)', 'ylabel':'Y (m)'},
                    kwargs_colorbar={'label':'Thickness change (m)'},
-                   cmap='RdBu',
-                   norm= col.Normalize(-100, 100))
-fig.savefig('thickness_change_map_pi_pi.png')
-"""
+                   kwargs_pcolormesh={'cmap':'RdBu',
+                                      'norm': col.Normalize(-100, 100)})
+
+contour = amrpy.plot_gls(fig, ax, [flat_bedrock, flat_thickness, flat_thickness_2],
+                   kwargs_contour={'colors':['green', 'magenta'],
+                                      'linewidths':[0.6, 0.6]})
+
+fig.savefig('thickness_change_map_pi_pi.png', dpi=600)
+
 # Plot every file in a directory and then create a video from the figure objects
 
 if False:
